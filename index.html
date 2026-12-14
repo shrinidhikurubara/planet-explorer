@@ -1,0 +1,1976 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Planet Explorer — Junior Space Academy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    color-scheme: dark;
+    --bg: #080d17;
+    --surface: #131e30;
+    --accent: #a9bfff;
+    --text: #edf2fa;
+    --muted: #aab8cd;
+    --line: #253047;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at 75% 15%,
+        #20395855,
+        transparent 55%
+    );
+    z-index: -1;
+}
+
+#stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 6%;
+    background: #0b111deb;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.logo {
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    font-size: 15px;
+}
+
+.logo b {
+    color: var(--accent);
+}
+
+nav {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+nav a {
+    padding: 8px 0;
+    transition: color .2s;
+}
+
+nav a:hover {
+    color: white;
+}
+
+main {
+    max-width: 1440px;
+    margin: auto;
+    padding: 0 6%;
+}
+
+section {
+    padding: 64px 0;
+    scroll-margin-top: 100px;
+    border-bottom: 1px solid #25304780;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    min-height: 610px;
+    gap: 48px;
+}
+
+h1 {
+    font-size: clamp(44px, 5.4vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -.055em;
+    font-weight: 650;
+    margin: 20px 0;
+}
+
+h1 span {
+    color: var(--accent);
+}
+
+h2 {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 650;
+    letter-spacing: -.035em;
+    margin: 10px 0 24px;
+}
+
+p {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+button,
+.btn,
+input,
+select {
+    font: inherit;
+    font-size: 14px;
+    border: 1px solid #344158;
+    border-radius: 8px;
+    padding: 12px 17px;
+    color: var(--text);
+    background: #111b2b;
+}
+
+button,
+.btn {
+    cursor: pointer;
+    display: inline-block;
+    transition: .2s;
+}
+
+button:hover,
+.btn:hover {
+    border-color: #9bb4ee;
+    background: #202e45;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.primary {
+    background: #b4c7ff;
+    color: #101a30;
+    font-weight: 750;
+    border: 0;
+}
+
+.primary:hover {
+    background: #d0dcff;
+    color: #101a30;
+}
+
+.panel,
+.planet-card {
+    background: linear-gradient(150deg, #131e30, #0e1624);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+/* SOLAR SYSTEM */
+
+.system {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 600px;
+    margin: auto;
+    background: radial-gradient(circle, #192b412e, transparent 70%);
+}
+
+.orbit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border: 1px solid #7188b43b;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.sun {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 12%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 35% 30%,
+        #fff5b0,
+        #ffae38 45%,
+        #e35b10
+    );
+    box-shadow: 0 0 45px #ff9a3e99;
+}
+
+.orb {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px #ffffff22;
+    min-width: 12px;
+    min-height: 12px;
+}
+
+.controls,
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.controls {
+    justify-content: center;
+}
+
+.controls label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+input[type="range"] {
+    accent-color: var(--accent);
+    padding: 0;
+    width: 110px;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 180px;
+}
+
+/* PLANET CARDS */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.planet-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transition: transform .2s, border-color .2s;
+}
+
+.planet-card:hover {
+    transform: translateY(-4px);
+    border-color: #52698e;
+}
+
+.planet-card h3 {
+    font-size: 24px;
+    font-weight: 600;
+    margin: 12px 0 4px;
+}
+
+.planet-card p {
+    font-size: 14px;
+    flex: 1;
+}
+
+.planet-card button[data-detail] {
+    width: 100%;
+    text-align: left;
+}
+
+.planet {
+    width: 125px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    margin: 24px auto;
+    box-shadow:
+        inset -22px -12px 30px #0009,
+        0 0 35px #a5baff15;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.ring::after {
+    content: "";
+    position: absolute;
+    inset: 39% -30%;
+    border: 9px solid #d5bd8a99;
+    border-radius: 50%;
+    transform: rotate(-25deg);
+}
+
+.fav {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    padding: 8px 12px;
+}
+
+.muted {
+    color: #9eafc6;
+    font-size: 13px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.stats div {
+    padding: 14px;
+    border: 1px solid var(--line);
+    background: #0b1422;
+    border-radius: 8px;
+}
+
+.stats strong {
+    display: block;
+    margin-top: 5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* COMPARISON */
+
+.compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+select {
+    max-width: 100%;
+}
+
+.compare select {
+    width: 100%;
+}
+
+.compare h3 {
+    text-align: center;
+}
+
+/* PLANET DETAILS */
+
+dialog {
+    color: inherit;
+    background: #111b2b;
+    border: 1px solid #344158;
+    border-radius: 14px;
+    width: min(540px, 92vw);
+    padding: 26px;
+}
+
+dialog::backdrop {
+    background: #000b;
+    backdrop-filter: blur(5px);
+}
+
+.close {
+    float: right;
+}
+
+/* QUIZ */
+
+#quizbox {
+    max-width: 800px;
+}
+
+.answers {
+    display: grid;
+    gap: 10px;
+}
+
+.answers button {
+    text-align: left;
+}
+
+.correct {
+    background: #165c46 !important;
+}
+
+.wrong {
+    background: #782e43 !important;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.answers button.correct,
+.answers button.wrong {
+    opacity: 1;
+}
+
+/* JUNIOR SPACE ACADEMY */
+
+.academy-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 300px), 1fr)
+    );
+    gap: 18px;
+}
+
+.academy-grid .panel {
+    min-width: 0;
+}
+
+.academy-grid h3 {
+    margin: 8px 0;
+    font-size: 22px;
+}
+
+.academy-grid input,
+.academy-grid select {
+    max-width: 100%;
+}
+
+.stampgrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.stamp {
+    text-align: center;
+    padding: 10px 3px;
+    border: 1px solid #ffffff20;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.stamp.done {
+    border-color: var(--accent);
+    background: #a9bfff20;
+}
+
+.stamp .mini {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    margin: 0 auto 6px;
+}
+
+.academy-grid progress {
+    width: 100%;
+    accent-color: var(--accent);
+}
+
+.academy-grid button {
+    margin: 5px 3px 5px 0;
+}
+
+.academy-grid .result {
+    min-height: 44px;
+    color: #c5d5ff;
+}
+
+.academy-grid label {
+    display: block;
+    margin: 10px 0 5px;
+}
+
+.academy-grid .reward {
+    padding: 12px 0;
+    border-bottom: 1px solid #ffffff15;
+}
+
+.hero > div:last-child > .muted {
+    text-align: center;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    border-top: 1px solid #ffffff18;
+    padding: 35px;
+    color: var(--muted);
+    font-size: 13px;
+    background: #0b111d;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (min-width: 1100px) {
+    .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 750px) {
+    .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        gap: 18px;
+    }
+
+    header {
+        position: relative;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    section {
+        padding: 40px 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .compare,
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    * {
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<!-- NAVIGATION -->
+
+<header>
+    <a class="logo" href="#home">
+        ✦ PLANET <b>EXPLORER</b>
+    </a>
+
+    <nav>
+        <a href="#home">Solar System</a>
+        <a href="#explore">Planets</a>
+        <a href="#compare">Compare</a>
+        <a href="#quiz">Space Quiz</a>
+        <a href="#academy">Junior Academy</a>
+    </nav>
+</header>
+
+<main>
+
+<!-- HERO SECTION -->
+
+<section class="hero" id="home">
+
+    <div>
+        <div class="eyebrow">
+            SOLAR SYSTEM / INTERACTIVE ATLAS
+        </div>
+
+        <h1>
+            Explore our<br>
+            <span>solar system.</span>
+        </h1>
+
+        <p>
+            An interactive guide to the eight planets.
+            Discover their physical characteristics,
+            compare worlds and explore their orbits.
+        </p>
+
+        <a class="btn primary" href="#explore">
+            Start exploring ↗
+        </a>
+
+        <div class="stats">
+            <div>
+                <span class="muted">PLANETS</span>
+                <strong>08 worlds</strong>
+            </div>
+
+            <div>
+                <span class="muted">OUR STAR</span>
+                <strong>The Sun</strong>
+            </div>
+        </div>
+    </div>
+
+    <div>
+
+        <div class="system" id="system">
+            <div class="sun" title="Sun"></div>
+        </div>
+
+        <div class="controls">
+            <button id="pause">Pause orbits</button>
+
+            <label>
+                Speed
+                <input
+                    id="speed"
+                    type="range"
+                    min="0.2"
+                    max="5"
+                    step="0.2"
+                    value="1"
+                >
+            </label>
+        </div>
+
+        <div class="muted">
+            Interactive illustration — sizes, distances
+            and orbital speeds are not to scale.
+        </div>
+
+    </div>
+</section>
+
+<!-- PLANET EXPLORER -->
+
+<section id="explore">
+
+    <div class="eyebrow">01 / THE SOLAR SYSTEM</div>
+
+    <h2>Discover the planets</h2>
+
+    <div class="toolbar">
+
+        <input
+            id="search"
+            placeholder="Search planets..."
+            aria-label="Search planets"
+        >
+
+        <select id="filter" aria-label="Filter planets">
+            <option value="all">All planets</option>
+            <option>Rocky</option>
+            <option>Gas giant</option>
+            <option>Ice giant</option>
+            <option value="fav">Favourites</option>
+        </select>
+
+    </div>
+
+    <div class="grid" id="cards"></div>
+
+</section>
+
+<!-- PLANET COMPARISON -->
+
+<section id="compare">
+
+    <div class="eyebrow">02 / WORLD VS WORLD</div>
+
+    <h2>Compare planets</h2>
+
+    <div class="compare" id="comparison"></div>
+
+</section>
+
+<!-- QUIZ -->
+
+<section id="quiz">
+
+    <div class="eyebrow">03 / TEST YOUR KNOWLEDGE</div>
+
+    <h2>Space academy</h2>
+
+    <div class="panel" id="quizbox"></div>
+
+</section>
+
+<!-- JUNIOR SPACE ACADEMY -->
+
+<section id="academy">
+
+    <div class="eyebrow">
+        LEARN BY EXPLORING · AGES 7–14
+    </div>
+
+    <h2>Junior Space Academy</h2>
+
+    <p>
+        Become a space explorer. Discover worlds,
+        experiment with gravity and solve mysteries
+        at your own pace.
+    </p>
+
+    <div class="academy-grid">
+
+        <!-- SPACE PASSPORT -->
+
+        <article class="panel">
+
+            <div class="eyebrow">01 / DISCOVER</div>
+
+            <h3>🌍 Space passport</h3>
+
+            <p>
+                Open each planet's details to collect
+                its stamp.
+            </p>
+
+            <progress id="aprog" max="8" value="0">
+            </progress>
+
+            <p id="acount"></p>
+
+            <div class="stampgrid" id="astamps"></div>
+
+            <a class="btn" href="#explore">
+                Explore planets
+            </a>
+
+        </article>
+
+        <!-- GRAVITY LAB -->
+
+        <article class="panel">
+
+            <div class="eyebrow">02 / EXPERIMENT</div>
+
+            <h3>🔬 Gravity laboratory</h3>
+
+            <p>
+                Try a pretend Earth scale reading
+                and see how gravity changes it.
+            </p>
+
+            <label for="amass">
+                Earth scale reading (kg)
+            </label>
+
+            <input
+                id="amass"
+                type="number"
+                min="1"
+                max="1000"
+                value="30"
+            >
+
+            <label for="aworld">Destination</label>
+
+            <select id="aworld"></select>
+
+            <p
+                class="result"
+                id="aweight"
+                aria-live="polite"
+            ></p>
+
+            <p>
+                Mass stays the same. Weight changes with
+                gravity. Giant planets have no solid surface;
+                their values are reference-level estimates.
+            </p>
+
+        </article>
+
+        <!-- GUESS THE PLANET -->
+
+        <article class="panel">
+
+            <div class="eyebrow">03 / INVESTIGATE</div>
+
+            <h3>🔍 Guess the planet</h3>
+
+            <p id="aclue"></p>
+
+            <div id="aoptions"></div>
+
+            <p
+                class="result"
+                id="aguess"
+                aria-live="polite"
+            ></p>
+
+            <button id="anext">Next mystery →</button>
+
+        </article>
+
+        <!-- SPACE MISSIONS -->
+
+        <article class="panel">
+
+            <div class="eyebrow">04 / CHALLENGE</div>
+
+            <h3>🚀 Space missions</h3>
+
+            <p id="amission"></p>
+
+            <div id="amopts"></div>
+
+            <p
+                class="result"
+                id="amfeedback"
+                aria-live="polite"
+            ></p>
+
+            <button id="amnext">Next mission →</button>
+
+        </article>
+
+        <!-- ACHIEVEMENTS -->
+
+        <article class="panel">
+
+            <div class="eyebrow">05 / ACHIEVE</div>
+
+            <h3>🏆 Explorer achievements</h3>
+
+            <div id="abadges"></div>
+
+            <p>
+                Progress is saved on this browser.
+                No account needed.
+            </p>
+
+        </article>
+
+        <!-- SPACE FACTS -->
+
+        <article class="panel">
+
+            <div class="eyebrow">06 / WONDER</div>
+
+            <h3>💡 Did you know?</h3>
+
+            <p id="afact" aria-live="polite"></p>
+
+            <button id="afnext">
+                Discover another fact
+            </button>
+
+        </article>
+
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+    ✦ Planet Explorer — Made for curious minds.
+    Scientific values are approximate.
+</footer>
+
+<!-- PLANET DETAILS POPUP -->
+
+<dialog id="details">
+
+    <button class="close" aria-label="Close details">
+        ✕
+    </button>
+
+    <div id="detailbody"></div>
+
+</dialog>
+
+<script>
+
+/* =========================================
+   PLANET DATABASE
+========================================= */
+
+const planets = [
+
+    [
+        "Mercury", "Rocky", 4879, 57.9, 88, 0,
+        "#aaa29a", "#514e50",
+        "The smallest planet and closest to the Sun."
+    ],
+
+    [
+        "Venus", "Rocky", 12104, 108.2, 225, 0,
+        "#e6c18a", "#a46c35",
+        "A thick carbon dioxide atmosphere makes Venus the hottest planet."
+    ],
+
+    [
+        "Earth", "Rocky", 12742, 149.6, 365.25, 1,
+        "#329bdf", "#164b98",
+        "Our home, and the only world known to support life."
+    ],
+
+    [
+        "Mars", "Rocky", 6779, 227.9, 687, 2,
+        "#dc7949", "#853820",
+        "The red planet hosts Olympus Mons, a gigantic volcano."
+    ],
+
+    [
+        "Jupiter", "Gas giant", 139820, 778.6, 4333, null,
+        "#d7ad8a", "#94694f",
+        "The largest planet, famous for its Great Red Spot."
+    ],
+
+    [
+        "Saturn", "Gas giant", 116460, 1433.5, 10759, null,
+        "#e6cc93", "#a58a55",
+        "A gas giant surrounded by spectacular icy rings."
+    ],
+
+    [
+        "Uranus", "Ice giant", 50724, 2872.5, 30688, null,
+        "#9be1e3", "#4c9fae",
+        "An ice giant that rotates on its side."
+    ],
+
+    [
+        "Neptune", "Ice giant", 49244, 4495.1, 60182, null,
+        "#5279e9", "#263b9d",
+        "The farthest planet, with extremely powerful winds."
+    ]
+
+].map(
+    ([name, type, diameter, distance, year, moons, c1, c2, desc]) =>
+    ({
+        name, type, diameter, distance,
+        year, moons, c1, c2, desc
+    })
+);
+
+const $ = id => document.getElementById(id);
+
+/* =========================================
+   LOCAL STORAGE
+========================================= */
+
+let favorites = [];
+
+try {
+    favorites = JSON.parse(
+        localStorage.getItem("planet-favs") || "[]"
+    );
+
+    if (!Array.isArray(favorites)) {
+        favorites = [];
+    }
+} catch {}
+
+let academy = {
+    visited: [],
+    mysteries: [],
+    missions: [],
+    lab: false,
+    quiz: false
+};
+
+try {
+    const saved = JSON.parse(
+        localStorage.getItem("planet-academy-v1")
+    );
+
+    if (
+        saved &&
+        Array.isArray(saved.visited) &&
+        Array.isArray(saved.mysteries) &&
+        Array.isArray(saved.missions)
+    ) {
+        academy = {
+            ...academy,
+            ...saved
+        };
+    }
+
+} catch {}
+
+/* =========================================
+   PLANET GRAPHICS
+========================================= */
+
+const texture = p => `
+    radial-gradient(
+        circle at 30% 25%,
+        ${p.c1},
+        transparent 65%
+    ),
+    repeating-linear-gradient(
+        165deg,
+        ${p.c1} 0%,
+        ${p.c2} 17%,
+        ${p.c1} 31%
+    )
+`;
+
+const ball = p => `
+    <div
+        class="planet ${p.name === "Saturn" ? "ring" : ""}"
+        style="background:${texture(p)}"
+    ></div>
+`;
+
+const stats = p => `
+    <div class="stats">
+
+        <div>
+            <span class="muted">Diameter</span>
+            <strong>${p.diameter.toLocaleString()} km</strong>
+        </div>
+
+        <div>
+            <span class="muted">Distance from Sun</span>
+            <strong>${p.distance}M km</strong>
+        </div>
+
+        <div>
+            <span class="muted">Orbital period</span>
+            <strong>${p.year.toLocaleString()} days</strong>
+        </div>
+
+        <div>
+            <span class="muted">Category</span>
+            <strong>${p.type}</strong>
+        </div>
+
+    </div>
+`;
+
+/* =========================================
+   PLANET DETAILS
+========================================= */
+
+function detail(i) {
+
+    const p = planets[i];
+
+    academyVisit(i);
+
+    $("detailbody").innerHTML =
+        ball(p) +
+        `
+            <div class="eyebrow">${p.type}</div>
+            <h2>${p.name}</h2>
+            <p>${p.desc}</p>
+        ` +
+        stats(p);
+
+    $("details").showModal();
+}
+
+document.querySelector(".close").onclick = () => {
+    $("details").close();
+};
+
+/* =========================================
+   PLANET CARDS AND SEARCH
+========================================= */
+
+function render() {
+
+    const q = $("search").value.toLowerCase();
+    const f = $("filter").value;
+
+    const found = planets.filter(p =>
+
+        p.name.toLowerCase().includes(q) &&
+
+        (
+            f === "all" ||
+            f === p.type ||
+            (
+                f === "fav" &&
+                favorites.includes(p.name)
+            )
+        )
+    );
+
+    $("cards").innerHTML = found.map(p => `
+
+        <article class="planet-card">
+
+            <button
+                class="fav"
+                data-fav="${p.name}"
+                aria-label="Toggle ${p.name} favourite"
+            >
+                ${favorites.includes(p.name) ? "★" : "☆"}
+            </button>
+
+            ${ball(p)}
+
+            <div class="muted">${p.type}</div>
+
+            <h3>${p.name}</h3>
+
+            <p>${p.desc}</p>
+
+            <button data-detail="${planets.indexOf(p)}">
+                Explore planet ↗
+            </button>
+
+        </article>
+
+    `).join("") || "<p>No matching planets.</p>";
+}
+
+$("search").oninput = render;
+$("filter").onchange = render;
+
+$("cards").onclick = e => {
+
+    const b = e.target.closest("button");
+
+    if (!b) return;
+
+    if (b.dataset.fav) {
+
+        const n = b.dataset.fav;
+
+        favorites = favorites.includes(n)
+            ? favorites.filter(x => x !== n)
+            : [...favorites, n];
+
+        try {
+            localStorage.setItem(
+                "planet-favs",
+                JSON.stringify(favorites)
+            );
+        } catch {}
+
+        render();
+
+    } else if (b.dataset.detail !== undefined) {
+
+        detail(+b.dataset.detail);
+
+    }
+};
+
+render();
+
+/* =========================================
+   PLANET COMPARISON
+========================================= */
+
+$("comparison").innerHTML = [2, 4].map((n, i) => `
+
+    <div class="panel">
+
+        <select id="pick${i}" aria-label="Planet ${i + 1}">
+
+            ${planets.map((p, j) => `
+
+                <option
+                    value="${j}"
+                    ${j === n ? "selected" : ""}
+                >
+                    ${p.name}
+                </option>
+
+            `).join("")}
+
+        </select>
+
+        <div id="comp${i}"></div>
+
+    </div>
+
+`).join("");
+
+for (let i = 0; i < 2; i++) {
+
+    const update = () => {
+
+        const p = planets[+$("pick" + i).value];
+
+        $("comp" + i).innerHTML =
+            ball(p) +
+            `<h3>${p.name}</h3>` +
+            stats(p);
+    };
+
+    $("pick" + i).onchange = update;
+
+    update();
+}
+
+/* =========================================
+   ANIMATED SOLAR SYSTEM
+========================================= */
+
+let paused = matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
+
+let t = 0;
+let last = 0;
+
+const orbiters = planets.map((p, i) => {
+
+    const r = 13 + i * 4.8;
+
+    const o = document.createElement("div");
+    const b = document.createElement("button");
+
+    o.className = "orbit";
+
+    o.style.width =
+    o.style.height = r * 2 + "%";
+
+    b.className = "orb";
+
+    b.style.width =
+    b.style.height =
+        [2, 3, 3.3, 2.5, 6, 5.4, 4, 4][i] + "%";
+
+    b.style.background = texture(p);
+
+    b.title = p.name;
+
+    b.setAttribute(
+        "aria-label",
+        "Explore " + p.name
+    );
+
+    b.onclick = () => detail(i);
+
+    $("system").append(o, b);
+
+    return { r, b, i };
+});
+
+$("pause").textContent =
+    paused ? "Resume orbits" : "Pause orbits";
+
+$("pause").onclick = () => {
+
+    paused = !paused;
+
+    $("pause").textContent =
+        paused ? "Resume orbits" : "Pause orbits";
+};
+
+function animate(now) {
+
+    if (!paused && last) {
+
+        t += Math.min(now - last, 50)
+            * .0004
+            * +$("speed").value;
+    }
+
+    last = now;
+
+    orbiters.forEach(({ r, b, i }) => {
+
+        const a = t / (1 + i * .7) + i * 2.4;
+
+        b.style.left =
+            50 + r * Math.cos(a) + "%";
+
+        b.style.top =
+            50 + r * Math.sin(a) + "%";
+    });
+
+    requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+
+/* =========================================
+   INTERACTIVE SPACE QUIZ
+========================================= */
+
+const questions = [
+
+    [
+        "Which planet is the largest?",
+        ["Earth", "Jupiter", "Saturn"],
+        1
+    ],
+
+    [
+        "Which planet is hottest?",
+        ["Mercury", "Mars", "Venus"],
+        2
+    ],
+
+    [
+        "Which planet is known as the Red Planet?",
+        ["Mars", "Neptune", "Earth"],
+        0
+    ],
+
+    [
+        "Which planet rotates on its side?",
+        ["Saturn", "Uranus", "Jupiter"],
+        1
+    ],
+
+    [
+        "Which planet is farthest from the Sun?",
+        ["Neptune", "Earth", "Mercury"],
+        0
+    ]
+];
+
+let qi = 0;
+let score = 0;
+
+function quiz() {
+
+    if (qi === questions.length) {
+
+        academyQuiz(score);
+
+        $("quizbox").innerHTML = `
+
+            <div class="eyebrow">QUIZ COMPLETED</div>
+
+            <h3>Mission complete!</h3>
+
+            <h2>${score} / ${questions.length}</h2>
+
+            <p>
+                ${
+                    score === questions.length
+                    ? "Outstanding! You are a space expert!"
+                    : score >= 3
+                    ? "Great work, junior explorer!"
+                    : "Keep exploring and try again!"
+                }
+            </p>
+
+            <button id="restart">Try again</button>
+
+        `;
+
+        $("restart").onclick = () => {
+
+            qi = 0;
+            score = 0;
+
+            quiz();
+        };
+
+        return;
+    }
+
+    const [q, opts, ans] = questions[qi];
+
+    $("quizbox").innerHTML = `
+
+        <div class="muted">
+            Question ${qi + 1} of ${questions.length}
+            · Score ${score}
+        </div>
+
+        <h3>${q}</h3>
+
+        <div class="answers">
+
+            ${opts.map((x, i) => `
+
+                <button data-answer="${i}">
+                    ${x}
+                </button>
+
+            `).join("")}
+
+        </div>
+
+        <p id="feedback" aria-live="polite"></p>
+
+        <button id="next" disabled>
+            Next question →
+        </button>
+
+    `;
+
+    const buttons = $("quizbox").querySelectorAll(
+        "[data-answer]"
+    );
+
+    buttons.forEach(b => {
+
+        b.onclick = () => {
+
+            const correct = +b.dataset.answer === ans;
+
+            if (correct) score++;
+
+            buttons.forEach((x, i) => {
+
+                x.disabled = true;
+
+                if (i === ans) {
+                    x.classList.add("correct");
+                }
+            });
+
+            if (!correct) {
+                b.classList.add("wrong");
+            }
+
+            $("feedback").textContent = correct
+                ? "Correct! Excellent work."
+                : "Correct answer: " + opts[ans];
+
+            $("next").disabled = false;
+        };
+    });
+
+    $("next").onclick = () => {
+
+        qi++;
+
+        quiz();
+    };
+}
+
+quiz();
+
+/* =========================================
+   STAR BACKGROUND
+========================================= */
+
+const canvas = $("stars");
+
+const ctx = canvas.getContext("2d");
+
+function stars() {
+
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    for (let i = 0; i < 240; i++) {
+
+        ctx.fillStyle = `
+            rgba(210,220,255,${Math.random() * .65 + .1})
+        `;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height,
+            Math.random() * 1.3 + .2,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+    }
+}
+
+stars();
+
+addEventListener("resize", stars);
+
+/* =========================================
+   JUNIOR SPACE ACADEMY
+   PROGRESS AND ACHIEVEMENTS
+========================================= */
+
+function academySave() {
+
+    try {
+
+        localStorage.setItem(
+            "planet-academy-v1",
+            JSON.stringify(academy)
+        );
+
+    } catch {}
+
+    academyDraw();
+}
+
+function academyVisit(i) {
+
+    if (!academy.visited.includes(i)) {
+
+        academy.visited.push(i);
+
+        academySave();
+    }
+}
+
+function academyQuiz(n) {
+
+    if (n >= 3) {
+
+        academy.quiz = true;
+
+        academySave();
+    }
+}
+
+function academyDraw() {
+
+    $("aprog").value = academy.visited.length;
+
+    $("acount").textContent =
+        academy.visited.length + " of 8 worlds discovered";
+
+    $("astamps").innerHTML = planets.map((p, i) => `
+
+        <div class="stamp ${
+            academy.visited.includes(i) ? "done" : ""
+        }">
+
+            <span
+                class="mini"
+                style="background:${
+                    academy.visited.includes(i)
+                    ? p.c1
+                    : "#39445a"
+                }"
+            ></span>
+
+            ${p.name}
+
+            ${academy.visited.includes(i) ? "✓" : ""}
+
+        </div>
+
+    `).join("");
+
+    const badges = [
+
+        [
+            "First Contact",
+            academy.visited.length > 0
+        ],
+
+        [
+            "Solar System Explorer",
+            academy.visited.length === 8
+        ],
+
+        [
+            "Gravity Scientist",
+            academy.lab
+        ],
+
+        [
+            "Planet Detective",
+            academy.mysteries.length === 8
+        ],
+
+        [
+            "Mission Specialist",
+            academy.missions.length === 4
+        ],
+
+        [
+            "Quiz Star",
+            academy.quiz
+        ]
+    ];
+
+    $("abadges").innerHTML = badges.map(([n, b]) => `
+
+        <div class="reward">
+
+            <span style="color:${b ? "#a9bfff" : "#7c879d"}">
+
+                ${b ? "✦ Unlocked" : "◇ Locked"}
+
+            </span>
+
+            · ${n}
+
+        </div>
+
+    `).join("");
+}
+
+/* =========================================
+   GRAVITY LABORATORY
+========================================= */
+
+const grav = [
+
+    3.7,    // Mercury
+    8.87,   // Venus
+    9.81,   // Earth
+    3.71,   // Mars
+    24.79,  // Jupiter
+    10.44,  // Saturn
+    8.69,   // Uranus
+    11.15   // Neptune
+
+];
+
+$("aworld").innerHTML = planets.map((p, i) => `
+
+    <option value="${i}">
+        ${p.name}
+    </option>
+
+`).join("");
+
+$("aworld").value = "3";
+
+function gravity(earned) {
+
+    let m = Number($("amass").value);
+
+    let i = +$("aworld").value;
+
+    if (
+        !Number.isFinite(m) ||
+        m < 1 ||
+        m > 1000
+    ) {
+
+        $("aweight").textContent =
+            "Enter a number from 1 to 1000.";
+
+        return;
+    }
+
+    const scaleReading = (
+        m * grav[i] / 9.81
+    ).toFixed(1);
+
+    const weight = (
+        m * grav[i]
+    ).toFixed(1);
+
+    $("aweight").innerHTML = `
+
+        On <strong>${planets[i].name}</strong>:
+
+        <br><br>
+
+        Scale reading:
+        <strong>${scaleReading} kg equivalent</strong>
+
+        <br>
+
+        Weight:
+        <strong>${weight} N</strong>
+
+    `;
+
+    if (earned) {
+
+        academy.lab = true;
+
+        academySave();
+    }
+}
+
+$("amass").oninput = () => gravity(true);
+
+$("aworld").onchange = () => gravity(true);
+
+gravity(false);
+
+/* =========================================
+   GUESS THE PLANET GAME
+========================================= */
+
+const clues = [
+
+    "I am the smallest planet and closest to the Sun.",
+
+    "My thick atmosphere makes me the hottest planet.",
+
+    "Liquid oceans cover most of my surface.",
+
+    "I have rusty red soil and Olympus Mons.",
+
+    "I am the largest planet and have a Great Red Spot.",
+
+    "My bright rings are made mostly of ice.",
+
+    "I rotate almost on my side.",
+
+    "I am the farthest major planet from the Sun."
+
+];
+
+let mystery = 0;
+
+function mysteryDraw() {
+
+    $("aclue").textContent = clues[mystery];
+
+    $("aguess").textContent = "";
+
+    let opts = [
+
+        mystery,
+
+        (mystery + 2) % 8,
+
+        (mystery + 5) % 8
+
+    ].sort((a, b) => a - b);
+
+    $("aoptions").replaceChildren();
+
+    opts.forEach(i => {
+
+        let b = document.createElement("button");
+
+        b.textContent = planets[i].name;
+
+        b.onclick = () => {
+
+            if (i === mystery) {
+
+                b.classList.add("correct");
+
+                $("aguess").textContent =
+                    "Excellent discovery! " +
+                    planets[i].desc;
+
+                if (!academy.mysteries.includes(i)) {
+
+                    academy.mysteries.push(i);
+                }
+
+                academySave();
+
+                $("aoptions")
+                    .querySelectorAll("button")
+                    .forEach(x => x.disabled = true);
+
+            } else {
+
+                b.classList.add("wrong");
+
+                $("aguess").textContent =
+                    "Keep investigating! Read the clue and try again.";
+
+                b.disabled = true;
+            }
+        };
+
+        $("aoptions").append(b);
+    });
+}
+
+$("anext").onclick = () => {
+
+    mystery = (mystery + 1) % 8;
+
+    mysteryDraw();
+};
+
+mysteryDraw();
+
+/* =========================================
+   INTERACTIVE SPACE MISSIONS
+========================================= */
+
+const missions = [
+
+    [
+        "Your Mars rover needs energy. What could help?",
+
+        [
+            "Solar panels",
+            "A paper map",
+            "A compass"
+        ],
+
+        0,
+
+        "Solar panels convert sunlight into electricity."
+    ],
+
+    [
+        "Why do astronauts need spacesuits outside a spacecraft?",
+
+        [
+            "To fly faster",
+            "To supply oxygen and pressure",
+            "To make gravity stronger"
+        ],
+
+        1,
+
+        "Spacesuits provide oxygen and pressure in the vacuum of space."
+    ],
+
+    [
+        "How can you observe the Sun safely?",
+
+        [
+            "Look through binoculars",
+            "Look directly at it",
+            "Use a certified solar viewer"
+        ],
+
+        2,
+
+        "Properly certified solar viewers protect eyes when used correctly. Ordinary sunglasses do not. Never look through unfiltered binoculars."
+    ],
+
+    [
+        "Why do we see day and night?",
+
+        [
+            "Earth rotates",
+            "The Moon blocks sunlight daily",
+            "The Sun turns off"
+        ],
+
+        0,
+
+        "Earth rotates, so different regions face the Sun."
+    ]
+];
+
+let mi = 0;
+
+function missionDraw() {
+
+    let [q, opts, a, why] = missions[mi];
+
+    $("amission").textContent = q;
+
+    $("amfeedback").textContent = "";
+
+    $("amopts").replaceChildren();
+
+    opts.forEach((v, i) => {
+
+        let b = document.createElement("button");
+
+        b.textContent = v;
+
+        b.onclick = () => {
+
+            if (i === a) {
+
+                b.classList.add("correct");
+
+                $("amfeedback").textContent = why;
+
+                if (!academy.missions.includes(mi)) {
+
+                    academy.missions.push(mi);
+                }
+
+                academySave();
+
+                $("amopts")
+                    .querySelectorAll("button")
+                    .forEach(x => x.disabled = true);
+
+            } else {
+
+                b.classList.add("wrong");
+
+                $("amfeedback").textContent =
+                    "Try another idea!";
+
+                b.disabled = true;
+            }
+        };
+
+        $("amopts").append(b);
+    });
+}
+
+$("amnext").onclick = () => {
+
+    mi = (mi + 1) % missions.length;
+
+    missionDraw();
+};
+
+missionDraw();
+
+/* =========================================
+   INTERESTING SPACE FACTS
+========================================= */
+
+const facts = [
+
+    "A day on Venus (one rotation) lasts longer than its year.",
+
+    "Sunlight takes about eight minutes to reach Earth.",
+
+    "Saturn's rings are mostly pieces of ice.",
+
+    "Mars has a volcano called Olympus Mons, much taller than Mount Everest.",
+
+    "Neptune has extremely fast winds.",
+
+    "The Moon reflects sunlight rather than making its own light."
+
+];
+
+let fi = 0;
+
+$("afact").textContent = facts[0];
+
+$("afnext").onclick = () => {
+
+    fi = (fi + 1) % facts.length;
+
+    $("afact").textContent = facts[fi];
+};
+
+/* INITIALIZE ACADEMY */
+
+academyDraw();
+
+</script>
+
+</body>
+</html>
